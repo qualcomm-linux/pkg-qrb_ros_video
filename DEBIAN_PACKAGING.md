@@ -1,12 +1,12 @@
-# Debian Packaging for QRB Video V4L2 Library
+# Debian Packaging for QRB ROS Video
 
-This document explains the separate debian packaging structure for the QRB Video V4L2 Library project.
+This document explains the separate debian packaging structure for the QRB ROS Video project.
 
 ## Package Structure
 
 This project is split into two separate debian packages:
 
-### qrb_video_v4l2_lib
+### 1. qrb_video_v4l2_lib
 **Location**: `qrb_video_v4l2_lib/debian/`
 
 **Generated Packages**:
@@ -17,6 +17,17 @@ This project is split into two separate debian packages:
 - libgoogle-glog-dev
 - Standard C++ libraries
 
+### 2. qrb_ros_video  
+**Location**: `qrb_ros_video/debian/`
+
+**Generated Packages**:
+- `ros-jazzy-qrb-ros-video` - ROS 2 package with video nodes
+
+**Dependencies**:
+- libqrb-video-v4l2-dev (build-time)
+- libqrb-video-v4l2-1 (runtime)
+- ROS 2 Jazzy packages
+
 ## Build Order
 
 Due to the dependency relationship, packages must be built in this order:
@@ -26,11 +37,35 @@ Due to the dependency relationship, packages must be built in this order:
 
 ## Building Packages
 
-### Build Individual Packages
+### Option 1: Build All Packages (Recommended)
+
+Use the master build script that handles the dependency order automatically:
+
+```bash
+./build-all-debs.sh
+```
+
+This script will:
+1. Build qrb_video_v4l2_lib packages
+2. Install them temporarily for dependency resolution
+3. Build qrb_ros_video package
+4. Collect all packages in `build-packages/` directory
+
+### Option 2: Build Individual Packages
 
 #### Build qrb_video_v4l2_lib:
 ```bash
 cd qrb_video_v4l2_lib
+./build-deb.sh
+```
+
+#### Build qrb_ros_video:
+```bash
+# First install qrb_video_v4l2_lib packages
+sudo dpkg -i ../libqrb-video-v4l2-*.deb
+
+# Then build qrb_ros_video
+cd qrb_ros_video  
 ./build-deb.sh
 ```
 
@@ -46,6 +81,9 @@ Or install individually:
 ```bash
 # Install library first
 sudo dpkg -i libqrb-video-v4l2-1_*.deb libqrb-video-v4l2-dev_*.deb
+
+# Then install ROS package
+sudo dpkg -i ros-jazzy-qrb-ros-video_*.deb
 ```
 
 ## Package Contents
@@ -57,6 +95,11 @@ sudo dpkg -i libqrb-video-v4l2-1_*.deb libqrb-video-v4l2-dev_*.deb
 - `/usr/lib/libv4l2codecs.so` - Development symlink
 - `/usr/include/qrb_video/` - Header files
 - `/usr/share/qrb_video_v4l2_lib/` - CMake configuration files
+
+### ros-jazzy-qrb-ros-video
+- `/opt/ros/jazzy/lib/libros2video_component.so` - ROS component library
+- `/opt/ros/jazzy/share/qrb_ros_video/` - ROS package files
+- `/opt/ros/jazzy/include/qrb_ros_video/` - ROS package headers
 
 ## Advantages of Separate Packaging
 
