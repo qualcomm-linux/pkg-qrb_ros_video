@@ -111,13 +111,13 @@ jobs:
       force_docker_build: ${{ steps.resolve.outputs.force_docker_build }}
       suite: ${{ steps.resolve.outputs.suite }}
     steps:
-      - name: Checkout qli-ci scripts
+      - name: Checkout qli-ci-debug scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
+          repository: qualcomm-linux/pkg-qrb_ros_video
+          ref: ${{ inputs.qli-ci-debug-ref }}
           token: ${{ secrets.DEB_PKG_BOT_CI_TOKEN }}
-          path: qli-ci
+          path: qli-ci-debug
           persist-credentials: false
 
       - name: Resolve family and suite from branch
@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/qli-ci/scripts/resolve_branch_family_suite.sh"
+          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/pkg-qrb_ros_video/scripts/resolve_branch_family_suite.sh"
 
           parse_resolved_values() {
             local resolved_kv="$1"
@@ -219,13 +219,13 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Checkout qli-ci
+      - name: Checkout qli-ci-debug
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
+          repository: qualcomm-linux/pkg-qrb_ros_video
+          ref: ${{ inputs.qli-ci-debug-ref }}
           token: ${{ secrets.DEB_PKG_BOT_CI_TOKEN }}
-          path: qli-ci
+          path: qli-ci-debug
           fetch-depth: 1
           sparse-checkout: |
             .github
@@ -256,7 +256,7 @@ jobs:
         # Deliberately not using $/ here: it would resolve against the ref
         # this workflow itself was invoked at, instead of the qli-ci
         # checkout at inputs.qli-ci-ref, breaking that decoupling.
-        uses: ./qli-ci/.github/actions/build_package # zizmor: ignore[self-repository]
+        uses: ./pkg-qrb_ros_video/.github/actions/build_package # zizmor: ignore[self-repository]
         with:
           suite: ${{ needs.resolve.outputs.suite }}
           pkg-dir: package-repo
@@ -267,7 +267,7 @@ jobs:
       - name: Run ABI (Application Binary Interface) Check
         if: ${{ inputs.run-abi-checker }}
         # See rationale above.
-        uses: ./qli-ci/.github/actions/abi_checker # zizmor: ignore[self-repository]
+        uses: ./pkg-qrb_ros_video/.github/actions/abi_checker # zizmor: ignore[self-repository]
         with:
           apt-repository: "deb [arch=arm64 trusted=yes] https://qartifactory-edge.qualcomm.com/artifactory/qsc-deb-releases ${{ needs.resolve.outputs.suite }} main"
 
@@ -284,122 +284,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  debian-build:
-    name: Build (Debusine)
-    if: ${{ needs.resolve.outputs.family == 'debian' && needs.resolve.outputs.force_docker_build != 'true' }}
-    needs: resolve
-    runs-on: ubuntu-latest
-    container:
-      # Tooling container only (source package generation, Debusine client);
-      # the binary build runs in Debusine for the resolved suite. Pinned
-      # rather than following the suite, so debian/latest no longer gets the
-      # sid image, which tracks unstable. forky is the image
-      # debusine-source-package.yml already uses for debian/latest.
-      # debusine-build.yml and debusine-publish.yml pin trixie instead; the
-      # two need not match, since this container never builds the package.
-      image: ghcr.io/qualcomm-linux/debusine-pkg-builder:forky
-      options: --user 0:0
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-    outputs:
-      workspace: ${{ steps.prepare-debusine.outputs.workspace }}
-      workspace_url: ${{ steps.prepare-debusine.outputs.workspace_url }}
-      srcpkg_name: ${{ steps.generate-source-package.outputs.srcpkg_name }}
-      srcpkg_version: ${{ steps.generate-source-package.outputs.srcpkg_version }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Checkout qli-ci helpers
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
-          path: qli-ci
-          fetch-depth: 1
-          sparse-checkout: |
-            lib
-          persist-credentials: false
-
-      - name: Checkout Repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.debian-ref }}
-          path: srcpkg
-          # Shallow on purpose, as in debusine.yml: qli-ci/lib/prepare-release
-          # only needs HEAD, and qli-ci/lib/generate-source-package fetches
-          # the pristine-tar branch and the one upstream tag gbp needs from
-          # origin itself, so full history and all tags would only slow down
-          # large repos. Keep credentials for those fetches.
-          fetch-depth: 1
-          persist-credentials: true
-
-      - name: Prepare release
-        if: ${{ inputs.release }}
-        env:
-          SUITE_INPUT: ${{ needs.resolve.outputs.suite }}
-          DEBUSINE_TARGET_WORKSPACE: ${{ inputs.debusine-target-workspace }}
-        run: |
-          set -ex
-          echo "::group::Prepare release"
-          SUITE="$SUITE_INPUT" qli-ci/lib/prepare-release
-          echo "::endgroup::"
-
-      - name: Generate source package
-        id: generate-source-package
-        env:
-          SUITE_INPUT: ${{ needs.resolve.outputs.suite }}
-          DEBUSINE_ASSEMBLE_ORIG: ${{ inputs.assemble-orig }}
-        run: |
-          set -ex
-          SUITE="$SUITE_INPUT" qli-ci/lib/generate-source-package
-
-      - name: Build in Debusine
-        id: prepare-debusine
-        env:
-          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
-          DEBUSINE_HOST: ${{ vars.DEBUSINE_HOST }}
-          DEBUSINE_SCOPE: ${{ vars.DEBUSINE_SCOPE }}
-          DEBUSINE_USER: ${{ secrets.DEBUSINE_USER }}
-          DEBUSINE_TOKEN: ${{ secrets.DEBUSINE_TOKEN }}
-          DEBUSINE_PARENT_WORKSPACE: ${{ inputs.debusine-parent-workspace }}
-          SUITE: ${{ needs.resolve.outputs.suite }}
-        run: |
-          set -euxo pipefail
-          qli-ci/lib/build
-
-          # qli-ci/lib/build now writes directly to $GITHUB_OUTPUT.
-          # Keep compatibility with older behavior that wrote a local "output" file.
-          workspace="$(sed -n 's/^workspace=//p' "$GITHUB_OUTPUT" | tail -n 1 || true)"
-          if [[ -z "${workspace}" && -f output ]]; then
-            cat output >> "$GITHUB_OUTPUT"
-            workspace="$(sed -n 's/^workspace=//p' output | tail -n 1 || true)"
-          fi
-
-          if [[ -z "${workspace}" ]]; then
-            echo "::error::Unable to determine Debusine workspace from build outputs."
-            exit 1
-          fi
-
-          echo "workspace_url=https://${DEBUSINE_HOST}/${DEBUSINE_SCOPE}/${workspace}/" >> "$GITHUB_OUTPUT"
-
-      - name: Note Debusine workspace URL
-        env:
-          STEPS_PREPARE_DEBUSINE_OUTPUTS_WORKSPACE_URL: ${{ steps.prepare-debusine.outputs.workspace_url }}
-        run: |
-          echo "Debusine Workspace URL: ${STEPS_PREPARE_DEBUSINE_OUTPUTS_WORKSPACE_URL}" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload release bundle
-        if: ${{ inputs.release }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: release-bundle
-          path: release.bundle
-          if-no-files-found: error
-          retention-days: 1
 
   test:
     name: Test
@@ -454,7 +338,7 @@ jobs:
         if: ${{ needs.resolve.outputs.family == 'debian' && needs.resolve.outputs.force_docker_build != 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
+          repository: qualcomm-linux/pkg-qrb_ros_video
           ref: ${{ inputs.qli-ci-ref }}
           path: qli-ci
           fetch-depth: 1

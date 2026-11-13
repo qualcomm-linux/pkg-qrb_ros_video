@@ -206,6 +206,7 @@ runs:
             echo "[source-pkg] Source package ready: $DSC_FILE"
 
             # Host Architecture: The architecture for which the binaries are being built (invariably arm64).
+
             sbuild --no-clean-source \
                    --host=arm64 \
                    --build=${BUILD_ARCH} \
@@ -278,11 +279,20 @@ runs:
           DSC_FILE="${WORK_DIR}/${PKG}_${VER}.dsc"
           [ -f "$DSC_FILE" ] || { echo "ERROR: .dsc not found after gbp buildpackage -S"; exit 1; }
           echo "ℹ️ Source package ready: $DSC_FILE"
+            
+            echo "======== ls /root/.cache/sbuild/" 
+            ls /root/.cache/sbuild
+            echo "======== schroot -l"
+            schroot -l
 
           sbuild --no-clean-source \
                  --host=arm64 \
                  --build=${BUILD_ARCH} \
                  --arch-all \
+                 --extra-repository="deb [arch=arm64] http://ppa.launchpadcontent.net/ubuntu-qcom-iot/qcom-ppa/ubuntu noble main" 
+                 --extra-repository="deb [arch=arm64] http://ppa.launchpadcontent.net/ubuntu-qcom-iot/qirp/ubuntu noble main" 
+                 --extra-repository="deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports noble-updates main universe" 
+                 --extra-repository-key="/local/mnt/workspace/chalia/QLI-Ubuntu/build-infra-robotics/keys/ubuntu-qcom-iot.asc"
                  --dist=${INPUTS_SUITE} \
                  $lintian_flag \
                  --build-dir "$BUILD_DIR_ABS" \
