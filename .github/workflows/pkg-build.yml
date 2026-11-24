@@ -24,9 +24,9 @@ permissions:
 jobs:
   build:
     name: Build
-    uses: qualcomm-linux/qli-ci/.github/workflows/pkg-build-reusable-workflow.yml@main
+    uses: qualcomm-linux/ros-ci/.github/workflows/pkg-build-reusable-workflow.yml@main
     with:
-      qli-ci-ref: main
+      ros-ci-ref: main
       debian-ref: ${{ inputs.debian-ref }}
       force-docker-build: ${{ inputs.force-docker-build }}
       debusine-parent-workspace: ${{ vars.DEBUSINE_PARENT_WORKSPACE }}
