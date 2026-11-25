@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   Release:
-    uses: qualcomm-linux/qli-ci/.github/workflows/pkg-release-reusable-workflow.yml@main
+    uses: qualcomm-linux/ros-ci/.github/workflows/pkg-release-reusable-workflow.yml@main
     with:
-      qli-ci-ref: main
+      ros-ci-ref: main
       debian-branch: ${{ github.event.inputs.debian-branch }}
       test-run: ${{ vars.IS_TEST_PKG == 'true' }}
       debusine-parent-workspace: ${{ vars.DEBUSINE_PARENT_WORKSPACE }}
