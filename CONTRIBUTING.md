@@ -51,7 +51,8 @@ Development happens directly on branch main. Open a PR targeting main
 
     The `-u` is shorthand for `--set-upstream`. This will set up the tracking reference so subsequent runs of `git push` or `git pull` can omit the remote and branch.
 
-1. [Submit a pull request](https://github.com/qualcomm/<REPLACE-ME>/pulls) from your branch to `main`.
+1. [Submit a pull request](https://github.com/qualcomm-linux/pkg-qrb_ros_video/pulls) from your
+   branch to the appropriate distro-specific branch (e.g. `qcom/ubuntu/noble` ).
 1. Pat yourself on the back and wait for your pull request to be reviewed.
 
 ## Security Analysis of Pull Requests
