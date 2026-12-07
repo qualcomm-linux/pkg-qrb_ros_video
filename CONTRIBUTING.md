@@ -1,4 +1,4 @@
-# Contributing to <REPLACE-ME>
+# Contributing to Packaging repository for pkg-qrb_ros_video
 
 Hi there!
 We’re thrilled that you’d like to contribute to this project.
@@ -12,22 +12,22 @@ Development happens directly on branch main. Open a PR targeting main
 ## Submitting a pull request
 
 1. Please read our [code of conduct](CODE-OF-CONDUCT.md) and [license](LICENSE.txt).
-1. [Fork](https://github.com/qualcomm-linux/pkg-template/fork) and clone the repository.
+1. [Fork](https://github.com/qualcomm-linux/pkg-qrb_ros_video/fork) and clone the repository.
 
     ```bash
-    git clone https://github.com/qualcomm-linux/pkg-template.git
+    git clone https://github.com/qualcomm-linux/pkg-qrb_ros_video.git
     ```
 
-1. Create a new branch based on `main`:
+1. Create a new branch based on distro:
 
     ```bash
-    git checkout -b <my-branch-name> main
+    git checkout -b <my-branch-name> qcom/ubuntu/noble
     ```
 
 1. Create an upstream `remote` to make it easier to keep your branches up-to-date:
 
     ```bash
-    git remote add upstream https://github.com/qualcomm/<REPLACE-ME>.git
+    git remote add upstream https://github.com/qualcomm-linux/pkg-qrb_ros_video.git
     ```
 
 1. Make your changes, add tests, and make sure the tests still pass.
