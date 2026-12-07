@@ -40,7 +40,7 @@ Development happens directly on branch main. Open a PR targeting main
 1. After committing your changes on the topic branch, sync it with the upstream branch:
 
     ```bash
-    git pull --rebase upstream main
+    git pull --rebase upstream qcom/ubuntu/noble
     ```
 
 1. Push to your fork.
