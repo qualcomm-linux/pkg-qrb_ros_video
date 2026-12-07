@@ -7,6 +7,7 @@ Your help is essential for keeping this project great and for making it better.
 ## Branching Strategy
 
 Development happens directly on branch main. Open a PR targeting main
+- `qcom/ubuntu/noble` — Ubuntu 24.04
 
 ## Submitting a pull request
 
