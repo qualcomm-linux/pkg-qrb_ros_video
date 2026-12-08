@@ -1,4 +1,4 @@
-ros-jazzy-qrb-ros-video (0.1.3) UNRELEASED; urgency=medium
+ros-jazzy-qrb-ros-video (0.1.3-1) UNRELEASED; urgency=medium
 
   * Fix MP4 container video processing with framerate handling
   * Ensure correct handling of video streams in MP4 format
