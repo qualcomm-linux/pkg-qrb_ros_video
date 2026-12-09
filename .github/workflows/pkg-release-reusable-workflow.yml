@@ -513,6 +513,7 @@ jobs:
           echo "workflow_url=$WORKFLOW_URL" >> "$GITHUB_OUTPUT"
 
       - name: Upload to apt artifactory
+        continue-on-error: true
         uses: qualcomm-linux/apt-artifactory-action/upload@5f61df1277c1c1295148174087b01bfae4092ad9 # main
         with:
           qsc_api_key: ${{ secrets.QSC_API_KEY }}
